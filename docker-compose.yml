@@ -1,0 +1,85 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: swe-rangeland-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-swe_rangeland}
+      POSTGRES_USER: ${POSTGRES_USER:-swe_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - swe_pgdata:/var/lib/postgresql/data
+      - ./rangeland_zonal_stats/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - rangeland_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  zonal-stats:
+    build:
+      context: ./rangeland_zonal_stats/app
+    container_name: swe-zonal-stats
+    profiles: ["ingest"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-swe_rangeland}
+      POSTGRES_USER: ${POSTGRES_USER:-swe_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      DATA_ROOT_DIR: /rasters
+      SHAPEFILE_PATH: /boundaries/SWE_Pastoralism.shp
+      ADM1_FIELD: ADM1_EN
+      ADM2_FIELD: ADM2_EN
+      ADM3_FIELD: ADM3_EN
+      DEFAULT_OBS_DATE: ${DEFAULT_OBS_DATE:-2025-01-01}
+      FORCE_REPROCESS: ${FORCE_REPROCESS:-false}
+    volumes:
+      - ${SWE_RASTER_ROOT:?Set SWE_RASTER_ROOT in .env}:/rasters:ro
+      - ${SWE_SHAPEFILE_DIR:?Set SWE_SHAPEFILE_DIR in .env}:/boundaries:ro
+    networks:
+      - rangeland_network
+
+  llmshp-api:
+    build: .
+    container_name: nrms-llmshp-api
+    restart: unless-stopped
+    env_file:
+      - .env
+
+    environment:
+      AFAR_ZONAL_SHP: /data/shp/afar_woredas_zonal_stats.shp
+      # Ollama is running on the Docker host, not in this container.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen4:35b-a3b}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-swe_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-swe_rangeland}
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    volumes:
+      - /home/user/afar_woreda_zonal:/data/shp:ro
+    ports:
+      - "127.0.0.1:8010:8010"
+    networks:
+      - rangeland_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8010/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
+
+networks:
+  rangeland_network:
+    external: true
+
+volumes:
+  swe_pgdata:

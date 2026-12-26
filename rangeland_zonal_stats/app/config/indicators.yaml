@@ -1,0 +1,34 @@
+# =============================================================================
+# Indicator registry
+# -----------------------------------------------------------------------------
+# One entry per data folder found under DATA_ROOT_DIR.
+#
+#   folder : exact subfolder name under the rangeland_data root
+#   name   : label stored in the "indicator" column of the database
+#   type   : "continuous"  -> mean/min/max/std/sum/median per admin unit
+#            "categorical" -> pixel count per class per admin unit
+#                              (use this for land cover / land use rasters)
+#
+# Add a new folder by adding a new entry here. Remove a folder from
+# processing by deleting (or commenting out with '#') its entry.
+# =============================================================================
+
+indicators:
+  # South West Ethiopia annual composite products and sub-indicators.
+  - {folder: rangeland_health, name: rangeland_health, type: continuous}
+  - {folder: vegetation/vegetation_reclassified, name: vegetation, type: continuous}
+  - {folder: vegetation/sub_indicators/agb, name: biomass, type: continuous}
+  - {folder: vegetation/sub_indicators/ndvi, name: ndvi, type: continuous}
+  - {folder: vegetation/timeseries/ndvi/ndvi, name: ndvi, type: continuous}
+  - {folder: soil/soil_reclassified, name: soil, type: continuous}
+  - {folder: soil/sub_indicators/sbd, name: soil_bulk_density, type: continuous}
+  - {folder: soil/sub_indicators/slope, name: slope, type: continuous}
+  - {folder: soil/sub_indicators/ph, name: soil_ph, type: continuous}
+  - {folder: soil/sub_indicators/sm, name: soil_moisture, type: continuous}
+  - {folder: soil/sub_indicators/soc, name: soil_organic_carbon, type: continuous}
+  - {folder: climate/climate_reclasified, name: climate, type: continuous}
+  - {folder: climate/sub_indicator/rainfall, name: rainfall, type: continuous}
+  - {folder: climate/sub_indicator/temprature, name: temperature, type: continuous}
+  - {folder: livestock, name: livestock, type: continuous}
+  - {folder: water, name: water, type: continuous}
+  - {folder: lulc, name: lulc, type: categorical}

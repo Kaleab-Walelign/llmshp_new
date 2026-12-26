@@ -1,0 +1,34 @@
+# =============================================================================
+# Copy this file to ".env" and edit the values for your machine.
+#   cp .env.example .env
+#
+# This is the ONLY file you should need to touch when:
+#   - the rangeland_data folder moves to a different drive/path
+#   - the shapefile lives somewhere else inside that folder
+#   - you want different database credentials
+# =============================================================================
+
+# Path on the HOST machine (your computer, not inside docker) to the folder
+# that contains all the *_timeseries folders and woreda_shp_file.
+# Example from your machine:
+HOST_DATA_PATH=/run/media/kaleabwalelign/Transcend1/Kal_Final/rangeland_data
+
+# Path to the shapefile, RELATIVE to the folder above.
+SHAPEFILE_SUBPATH=woreda_shp_file/woreda.shp
+
+# Shapefile attribute field names for region / zone / woreda.
+# Change these only if your shapefile uses different column names.
+ADM1_FIELD=ADM1_EN
+ADM2_FIELD=ADM2_EN
+ADM3_FIELD=ADM3_EN
+
+# Postgres credentials (used by both containers).
+POSTGRES_DB=rangeland_db
+POSTGRES_USER=rangeland_user
+POSTGRES_PASSWORD=change_me_strong_password
+POSTGRES_PORT=5433
+
+# Set to "true" to recompute and overwrite stats for files already processed.
+FORCE_REPROCESS=false
+
+LOG_LEVEL=INFO
